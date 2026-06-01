@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --neon-green: #4FFFB0;
+  --neon-red: #FF6B6B;
+  --neon-purple: #6C63FF;
+  --neon-orange: #FFA502;
+  --neon-explosive: #FF4757;
+  --bg-dark: #0A0A1A;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-dark);
+  color: white;
+  font-family: 'Courier New', Courier, monospace;
+  overflow-x: hidden;
+}
+
+.neon-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+}
+
+.neon-red {
+  color: var(--neon-red);
+  text-shadow: 0 0 10px var(--neon-red), 0 0 20px var(--neon-red);
+}
+
+.neon-purple {
+  color: var(--neon-purple);
+  text-shadow: 0 0 10px var(--neon-purple), 0 0 20px var(--neon-purple);
+}
+
+.neon-border-green {
+  border: 1px solid var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green), inset 0 0 8px rgba(79, 255, 176, 0.1);
+}
+
+.neon-border-purple {
+  border: 1px solid var(--neon-purple);
+  box-shadow: 0 0 8px var(--neon-purple), inset 0 0 8px rgba(108, 99, 255, 0.1);
+}
+
+.neon-border-red {
+  border: 1px solid var(--neon-red);
+  box-shadow: 0 0 8px var(--neon-red), inset 0 0 8px rgba(255, 107, 107, 0.1);
+}
+
+.btn-neon {
+  display: inline-block;
+  padding: 12px 28px;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 2px solid var(--neon-green);
+  color: var(--neon-green);
+  background: transparent;
+  transition: all 0.2s;
+}
+
+.btn-neon:hover {
+  background: rgba(79, 255, 176, 0.1);
+  box-shadow: 0 0 20px var(--neon-green), inset 0 0 20px rgba(79, 255, 176, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn-neon-purple {
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+}
+
+.btn-neon-purple:hover {
+  background: rgba(108, 99, 255, 0.1);
+  box-shadow: 0 0 20px var(--neon-purple);
+}
+
+.btn-neon-red {
+  border-color: var(--neon-red);
+  color: var(--neon-red);
+}
+
+.btn-neon-red:hover {
+  background: rgba(255, 107, 107, 0.1);
+  box-shadow: 0 0 20px var(--neon-red);
+}
+
+.cyber-grid {
+  background-image:
+    linear-gradient(rgba(79, 255, 176, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 255, 176, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes pulse-neon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-neon-pulse {
+  animation: pulse-neon 1s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neon-purple);
+  border-radius: 2px;
 }

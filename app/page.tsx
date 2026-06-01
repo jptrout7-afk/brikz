@@ -1,65 +1,132 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { getTotalStars, getEndlessBest } from '@/lib/storage';
+
+export default function MainMenu() {
+  const [totalStars, setTotalStars] = useState(0);
+  const [endlessBest, setEndlessBest] = useState(0);
+  const [tick, setTick] = useState(true);
+
+  useEffect(() => {
+    setTotalStars(getTotalStars());
+    setEndlessBest(getEndlessBest());
+
+    // Beat pulse
+    const interval = setInterval(() => setTick(t => !t), 500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen flex flex-col items-center justify-center cyber-grid relative overflow-hidden">
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {Array.from({ length: 12 }, (_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full opacity-20"
+            style={{
+              width: `${4 + (i % 4) * 3}px`,
+              height: `${4 + (i % 4) * 3}px`,
+              backgroundColor: ['#4FFFB0', '#FF6B6B', '#6C63FF', '#FFA502'][i % 4],
+              left: `${(i * 8.3) % 100}%`,
+              top: `${(i * 13.7) % 100}%`,
+              animation: `float-${i % 3} ${3 + i}s ease-in-out infinite`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Logo */}
+      <div className="text-center mb-12 relative z-10">
+        <div
+          className="font-mono font-black tracking-widest leading-none select-none"
+          style={{
+            fontSize: 'clamp(56px, 12vw, 96px)',
+            color: '#4FFFB0',
+            textShadow: `
+              0 0 20px #4FFFB0,
+              0 0 40px #4FFFB0,
+              0 0 80px rgba(79, 255, 176, 0.5)
+            `,
+          }}
+        >
+          BRIK&apos;Z
+        </div>
+        <p
+          className="font-mono text-sm tracking-[0.4em] mt-2"
+          style={{
+            color: '#6C63FF',
+            textShadow: '0 0 10px #6C63FF',
+          }}
+        >
+          NEON BREAKOUT
+        </p>
+
+        {/* Beat indicator */}
+        <div
+          className="mx-auto mt-4 rounded-full transition-all duration-100"
+          style={{
+            width: tick ? '6px' : '4px',
+            height: tick ? '6px' : '4px',
+            backgroundColor: '#4FFFB0',
+            boxShadow: tick ? '0 0 10px #4FFFB0' : 'none',
+          }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      </div>
+
+      {/* Stats */}
+      <div className="flex gap-8 mb-10 font-mono text-center relative z-10">
+        <div className="neon-border-green p-3 px-5">
+          <p className="text-xs text-gray-400 mb-1">TOTAL STARS</p>
+          <p className="text-2xl" style={{ color: '#FFA502', textShadow: '0 0 10px #FFA502' }}>
+            {totalStars} ★
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="neon-border-purple p-3 px-5">
+          <p className="text-xs text-gray-400 mb-1">ENDLESS BEST</p>
+          <p className="text-2xl" style={{ color: '#6C63FF', textShadow: '0 0 10px #6C63FF' }}>
+            {endlessBest.toLocaleString()}
+          </p>
         </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex flex-col gap-4 items-center relative z-10 w-full max-w-xs">
+        <Link href="/story" className="btn-neon w-full text-center">
+          STORY MODE
+        </Link>
+        <Link href="/endless" className="btn-neon btn-neon-purple w-full text-center">
+          ENDLESS MODE
+        </Link>
+        <Link
+          href="/game?mode=story&stageId=1"
+          className="btn-neon btn-neon-red w-full text-center text-sm"
+        >
+          QUICK START
+        </Link>
+      </nav>
+
+      {/* Version */}
+      <p className="absolute bottom-4 font-mono text-xs text-gray-600">
+        BRIK&apos;Z v1.0 — MVP
+      </p>
+
+      <style jsx>{`
+        @keyframes float-0 {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+        }
+        @keyframes float-1 {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-15px) rotate(10deg); }
+        }
+        @keyframes float-2 {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-25px) scale(1.2); }
+        }
+      `}</style>
+    </main>
   );
 }
