@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
+    "@libsql/client": "^0.17.4",
     "next": "16.2.6",
     "phaser": "^4.1.0",
     "react": "19.2.4",

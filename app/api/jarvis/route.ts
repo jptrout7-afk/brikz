@@ -49,6 +49,8 @@ function statusLabel(toolName: string): string {
       return "📝 메모 저장 중…";
     case "list_notes":
       return "📂 메모 불러오는 중…";
+    case "delete_note":
+      return "🗑️ 메모 삭제 중…";
     default:
       return `🔧 ${toolName} 실행 중…`;
   }
@@ -140,7 +142,7 @@ export async function POST(req: Request) {
             for (const block of final.content) {
               if (block.type === "tool_use") {
                 send({ type: "status", text: statusLabel(block.name) });
-                const r = runLocalTool(block.name, block.input as Record<string, unknown>);
+                const r = await runLocalTool(block.name, block.input as Record<string, unknown>);
                 results.push({
                   type: "tool_result",
                   tool_use_id: block.id,

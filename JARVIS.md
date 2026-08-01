@@ -8,7 +8,7 @@
 - 💬 **대화/질문** — Claude(기본 `claude-opus-5`)와 자연어 대화
 - 🔍 **웹 검색** — 실시간 정보가 필요하면 자동으로 검색 후 답변 (Anthropic 웹 검색 서버 도구)
 - 🕐 **시간 확인** — "지금 몇 시", "이번 주 며칠" 등
-- 📝 **메모** — "메모해줘 / 뭐 적어놨지"로 저장·조회 (`.jarvis-data/notes.json`)
+- 📝 **메모** — "메모해줘 / 뭐 적어놨지 / N번 지워줘"로 저장·조회·삭제 (libSQL DB)
 - 🎤 **음성 입력** — 폰 마이크로 말해서 입력 (Web Speech API, 크롬/사파리)
 - 📧 **메일·일정 (선택)** — 원격 MCP 서버를 연결하면 Gmail/Calendar/Notion 등 실제 연동
 
@@ -35,7 +35,9 @@ npm run dev                       # http://localhost:3000/jarvis
 | `ANTHROPIC_API_KEY` | ✅ | Anthropic API 키 |
 | `JARVIS_MODEL` | | 모델 (기본 `claude-opus-5`; `claude-sonnet-5`/`claude-haiku-4-5`로 절약 가능) |
 | `JARVIS_MAX_TOKENS` | | 응답 최대 토큰 (기본 8192) |
-| `JARVIS_DATA_DIR` | | 메모 저장 경로 (기본 `./.jarvis-data`) |
+| `JARVIS_DATA_DIR` | | 로컬 파일 DB 경로 (기본 `./.jarvis-data`) |
+| `JARVIS_DB_URL` | | 원격 libSQL/Turso URL (서버리스 영구 저장용) |
+| `JARVIS_DB_AUTH_TOKEN` | | 원격 DB 인증 토큰 |
 | `JARVIS_MCP_SERVERS` | | 원격 MCP 서버 연결(JSON 배열) — 메일·일정 실제 연동 |
 
 ## 메일·일정 실제 연동 (MCP)
@@ -57,12 +59,14 @@ app/jarvis/layout.tsx    PWA 메타데이터/뷰포트 (iOS 포함)
 app/api/jarvis/route.ts  Claude 스트리밍 + 도구 루프 (SSE)
 app/manifest.ts          PWA 매니페스트 (start_url=/jarvis)
 lib/jarvis/tools.ts      로컬 도구(시간·메모) 정의·실행
+lib/jarvis/db.ts         libSQL 메모 저장소 (로컬 파일 또는 원격 Turso)
 public/sw.js             서비스워커 (설치·오프라인 폴백)
 public/icon.svg          앱 아이콘
 ```
 
 ## 참고
 
-- 서버리스에 배포하면 `.jarvis-data` 메모는 휘발성입니다. 영구 저장은 `JARVIS_DATA_DIR`을
-  영구 볼륨으로 지정하거나 코드를 DB 연동으로 바꾸세요.
+- 메모는 libSQL DB에 저장됩니다. **로컬/자체 호스팅**은 파일 DB(`.jarvis-data/jarvis.db`)로
+  바로 동작하고, **서버리스(Vercel 등)**에서 영구 저장하려면 `JARVIS_DB_URL`+`JARVIS_DB_AUTH_TOKEN`에
+  원격 libSQL/Turso DB를 지정하세요(무료 티어로 충분).
 - 대화 기록은 브라우저 세션 동안만 유지됩니다(서버에 저장하지 않음).
