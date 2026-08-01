@@ -43,3 +43,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test / scratch DB dirs
+/.mcp-test
+/.jarvis-test
+*.db
+*.db-journal
