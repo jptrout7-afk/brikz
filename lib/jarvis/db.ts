@@ -23,19 +23,31 @@ function resolveUrl(): string {
 
 let clientPromise: Promise<Client> | null = null;
 
-async function getClient(): Promise<Client> {
+// 공유 libSQL 클라이언트. 최초 호출 시 스키마(notes, events)를 생성한다.
+export async function getDb(): Promise<Client> {
   if (!clientPromise) {
     clientPromise = (async () => {
       const client = createClient({
         url: resolveUrl(),
         authToken: process.env.JARVIS_DB_AUTH_TOKEN,
       });
-      await client.execute(
-        `CREATE TABLE IF NOT EXISTS notes (
-           id         TEXT PRIMARY KEY,
-           text       TEXT NOT NULL,
-           created_at TEXT NOT NULL
-         )`,
+      await client.batch(
+        [
+          `CREATE TABLE IF NOT EXISTS notes (
+             id         TEXT PRIMARY KEY,
+             text       TEXT NOT NULL,
+             created_at TEXT NOT NULL
+           )`,
+          `CREATE TABLE IF NOT EXISTS events (
+             id         TEXT PRIMARY KEY,
+             title      TEXT NOT NULL,
+             starts_at  TEXT NOT NULL,
+             ends_at    TEXT,
+             notes      TEXT,
+             created_at TEXT NOT NULL
+           )`,
+        ],
+        "write",
       );
       return client;
     })().catch((err) => {
@@ -45,6 +57,8 @@ async function getClient(): Promise<Client> {
   }
   return clientPromise;
 }
+
+const getClient = getDb;
 
 export async function addNote(text: string): Promise<number> {
   const client = await getClient();

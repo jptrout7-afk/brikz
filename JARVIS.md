@@ -10,7 +10,9 @@
 - 🕐 **시간 확인** — "지금 몇 시", "이번 주 며칠" 등
 - 📝 **메모** — "메모해줘 / 뭐 적어놨지 / N번 지워줘"로 저장·조회·삭제 (libSQL DB)
 - 🎤 **음성 입력** — 폰 마이크로 말해서 입력 (Web Speech API, 크롬/사파리)
-- 📧 **메일·일정 (선택)** — 원격 MCP 서버를 연결하면 Gmail/Calendar/Notion 등 실제 연동
+- 📅 **일정 (내장 MCP)** — 앱에 캘린더 MCP 서버(`/api/mcp`)가 내장. 배포 후 연결하면
+  "일정 잡아줘 / 오늘 일정 / N번 지워줘"로 일정 추가·조회·삭제
+- 📧 **메일 등 외부 계정 (선택)** — 원격 MCP 서버 연결로 Gmail/Notion 등 실제 연동
 
 ## 실행 방법
 
@@ -38,18 +40,46 @@ npm run dev                       # http://localhost:3000/jarvis
 | `JARVIS_DATA_DIR` | | 로컬 파일 DB 경로 (기본 `./.jarvis-data`) |
 | `JARVIS_DB_URL` | | 원격 libSQL/Turso URL (서버리스 영구 저장용) |
 | `JARVIS_DB_AUTH_TOKEN` | | 원격 DB 인증 토큰 |
-| `JARVIS_MCP_SERVERS` | | 원격 MCP 서버 연결(JSON 배열) — 메일·일정 실제 연동 |
+| `JARVIS_MCP_CALENDAR_TOKEN` | | 내장 캘린더 MCP(`/api/mcp`) Bearer 토큰(배포 시 권장) |
+| `JARVIS_MCP_SERVERS` | | MCP 서버 연결(JSON 배열) — 일정·메일 등 실제 연동 |
 
-## 메일·일정 실제 연동 (MCP)
+## 일정 연동 — 내장 캘린더 MCP 서버
 
-`JARVIS_MCP_SERVERS`에 원격 MCP 서버를 등록하면 자비스가 해당 도구를 직접 호출합니다.
+이 앱에는 **캘린더 MCP 서버가 `/api/mcp`에 내장**되어 있습니다 (Streamable HTTP / JSON-RPC 2.0).
+배포하면 공개 HTTPS 엔드포인트가 되어 Anthropic MCP 커넥터가 접속할 수 있습니다.
+배포 후 아래처럼 **자기 자신을 연결**하면 자비스가 실제 일정 도구를 사용합니다.
 
 ```
-JARVIS_MCP_SERVERS=[{"name":"gmail","url":"https://your-mcp-host/mcp","authorization_token":"TOKEN"}]
+JARVIS_MCP_CALENDAR_TOKEN=아무거나-긴-비밀문자열
+JARVIS_MCP_SERVERS=[{"name":"calendar","url":"https://<배포주소>/api/mcp","authorization_token":"위와-같은-값"}]
 ```
 
-Gmail·Google Calendar·Notion 등은 각 서비스의 OAuth를 거친 원격 MCP 서버가 필요합니다.
-서버 URL과 토큰을 위 형식으로 넣으면 대화 중 자동으로 사용됩니다.
+- 노출 도구: `create_event`(일정 추가), `list_events`(조회), `delete_event`(삭제)
+- 데이터는 앱과 같은 libSQL DB(events 테이블)에 저장됩니다.
+- `JARVIS_MCP_CALENDAR_TOKEN`을 설정하면 Bearer 토큰을 검사합니다(배포 시 권장).
+
+> ⚠️ MCP 커넥터는 Anthropic 서버에서 URL로 접속하므로, MCP 서버는 **공개 HTTPS**여야 합니다.
+> localhost는 커넥터에서 접근 불가(배포하거나 터널링 필요).
+
+### 프로토콜 직접 확인
+
+```bash
+curl -s -X POST http://localhost:3000/api/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+## 메일 등 외부 계정 연동 (MCP)
+
+Gmail·Notion 등 외부 계정은 각 서비스의 OAuth를 거친 **원격 MCP 서버**가 필요합니다.
+동일한 형식으로 `JARVIS_MCP_SERVERS` 배열에 추가하면 대화 중 자동으로 사용됩니다.
+
+```
+JARVIS_MCP_SERVERS=[
+  {"name":"calendar","url":"https://<배포주소>/api/mcp","authorization_token":"CAL_TOKEN"},
+  {"name":"gmail","url":"https://your-gmail-mcp/mcp","authorization_token":"GMAIL_TOKEN"}
+]
+```
 
 ## 구조
 
@@ -59,7 +89,9 @@ app/jarvis/layout.tsx    PWA 메타데이터/뷰포트 (iOS 포함)
 app/api/jarvis/route.ts  Claude 스트리밍 + 도구 루프 (SSE)
 app/manifest.ts          PWA 매니페스트 (start_url=/jarvis)
 lib/jarvis/tools.ts      로컬 도구(시간·메모) 정의·실행
-lib/jarvis/db.ts         libSQL 메모 저장소 (로컬 파일 또는 원격 Turso)
+lib/jarvis/db.ts         libSQL 저장소 (notes/events, 로컬 파일 또는 원격 Turso)
+lib/jarvis/calendar.ts   일정(events) CRUD
+app/api/mcp/route.ts     내장 캘린더 MCP 서버 (JSON-RPC)
 public/sw.js             서비스워커 (설치·오프라인 폴백)
 public/icon.svg          앱 아이콘
 ```
