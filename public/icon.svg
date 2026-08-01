@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0A0A1A"/>
+  <g fill="none" stroke="#6C63FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- antenna -->
+    <line x1="256" y1="96" x2="256" y2="150"/>
+    <circle cx="256" cy="86" r="14" fill="#4FFFB0" stroke="none"/>
+    <!-- head -->
+    <rect x="146" y="150" width="220" height="190" rx="40"/>
+    <!-- eyes -->
+    <circle cx="212" cy="235" r="20" fill="#4FFFB0" stroke="none"/>
+    <circle cx="300" cy="235" r="20" fill="#4FFFB0" stroke="none"/>
+    <!-- mouth -->
+    <line x1="206" y1="292" x2="306" y2="292" stroke="#4FFFB0"/>
+    <!-- ears -->
+    <line x1="146" y1="230" x2="118" y2="230"/>
+    <line x1="366" y1="230" x2="394" y2="230"/>
+  </g>
+  <g fill="none" stroke="#4FFFB0" stroke-width="12" stroke-linecap="round">
+    <!-- soundwave / neck -->
+    <line x1="216" y1="380" x2="216" y2="410"/>
+    <line x1="256" y1="368" x2="256" y2="422"/>
+    <line x1="296" y1="380" x2="296" y2="410"/>
+  </g>
+</svg>
