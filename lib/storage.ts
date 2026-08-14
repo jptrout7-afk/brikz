@@ -4,6 +4,7 @@ const KEYS = {
   STAGES: 'brikz_stages',
   STARS: 'brikz_stars',
   ENDLESS_BEST: 'brikz_endless_best',
+  TETRIS_BEST: 'brikz_tetris_best',
   SETTINGS: 'brikz_settings',
 } as const;
 
@@ -70,6 +71,20 @@ export function saveEndlessBest(score: number): boolean {
   const current = getEndlessBest();
   if (score > current) {
     safeSet(KEYS.ENDLESS_BEST, score);
+    return true;
+  }
+  return false;
+}
+
+// Tetris mode best score
+export function getTetrisBest(): number {
+  return safeGet<number>(KEYS.TETRIS_BEST, 0);
+}
+
+export function saveTetrisBest(score: number): boolean {
+  const current = getTetrisBest();
+  if (score > current) {
+    safeSet(KEYS.TETRIS_BEST, score);
     return true;
   }
   return false;

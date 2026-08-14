@@ -106,6 +106,9 @@ export default function MainMenu() {
         >
           QUICK START
         </Link>
+        <Link href="/tetris" className="btn-neon w-full text-center">
+          TETRIS
+        </Link>
       </nav>
 
       {/* Version */}
